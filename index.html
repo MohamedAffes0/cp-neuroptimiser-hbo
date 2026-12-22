@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Optimiser autrement · CP · NeurOptimiser · HBO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,400..600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/style.css" />
+<style>aside{display:none}</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 01 · TITRE -->
+<section class="slide title-slide" id="s-title">
+  <svg id="title-art" viewBox="0 0 760 900">
+    <g class="spin-slow"><circle cx="400" cy="450" r="330" fill="none" stroke="#cfc8b6" stroke-width="1.5" stroke-dasharray="4 10"/></g>
+    <circle class="orb" cx="380" cy="270" r="150" fill="#2f5fe3" opacity=".88"/>
+    <circle class="orb o2" cx="520" cy="500" r="150" fill="#7c3aed" opacity=".82"/>
+    <circle class="orb o3" cx="330" cy="640" r="150" fill="#c2410c" opacity=".82"/>
+    <g fill="#1c2230">
+      <circle cx="470" cy="150" r="7"/><circle cx="250" cy="420" r="7"/><circle cx="640" cy="330" r="7"/><circle cx="600" cy="690" r="7"/>
+    </g>
+  </svg>
+  <p class="kicker">Optimisation combinatoire · Présentation 2</p>
+  <h1>
+    <span class="line"><span>Optimiser</span></span>
+    <span class="line"><span><em>autrement</em></span></span>
+  </h1>
+  <p class="subtitle">Une méthode exacte et deux métaheuristiques récentes, présentées avec leurs principes et des simulations animées.</p>
+  <div class="title-algos">
+    <span class="pill"><i style="background:var(--cp)"></i>Programmation par contraintes</span>
+    <span class="pill"><i style="background:var(--nn)"></i>NeurOptimiser</span>
+    <span class="pill"><i style="background:var(--hb)"></i>Hannibal Barca Optimizer</span>
+  </div>
+  <div class="authors"><b>Mohamed Affes</b><span class="sep">/</span><b>Mayssa Ben M’rad</b></div>
+  <aside>Bonjour à tous. Nous sommes Mohamed Affes et Mayssa Ben M’rad, et nous vous présentons aujourd’hui « Optimiser autrement ». Face à un problème d’optimisation, il n’existe pas une seule façon de procéder. Nous allons comparer trois approches : une méthode exacte, la programmation par contraintes, et deux métaheuristiques récentes de 2025, NeurOptimiser, inspiré du cerveau, et Hannibal Barca Optimizer, inspiré d’une bataille antique. Pour chacune, nous verrons le principe, une simulation animée, puis les forces et les limites.</aside>
+</section>
+
+<!-- 02 · SOMMAIRE -->
+<section class="slide" id="s-toc" data-section="Sommaire">
+  <p class="kicker">Sommaire</p>
+  <h2>Au programme</h2>
+  <div class="grid-3">
+    <div class="toc-card frag" data-step="1" style="--c:var(--cp)">
+      <div class="num">01</div><h3>Programmation par contraintes</h3>
+      <p>Décrire <strong>ce qu’est</strong> une solution valide et laisser un solveur la trouver.</p>
+      <span class="tag">Méthode exacte · CSP</span>
+    </div>
+    <div class="toc-card frag" data-step="2" style="--c:var(--nn)">
+      <div class="num">02</div><h3>NeurOptimiser</h3>
+      <p>Une métaheuristique <strong>neuromorphique</strong>, pilotée par des impulsions de neurones.</p>
+      <span class="tag">Métaheuristique · Spiking</span>
+    </div>
+    <div class="toc-card frag" data-step="3" style="--c:var(--hb)">
+      <div class="num">03</div><h3>Hannibal Barca Optimizer</h3>
+      <p>La <strong>bataille de Cannes</strong> transformée en algorithme d’optimisation globale.</p>
+      <span class="tag">Métaheuristique · Population</span>
+    </div>
+  </div>
+  <aside>Voici le plan en trois parties, plus une synthèse. Première partie : la programmation par contraintes, une méthode exacte où l’on décrit ce qu’est une solution valide et où un solveur la trouve. Deuxième partie : NeurOptimiser, une métaheuristique neuromorphique pilotée par des impulsions de neurones. Troisième partie : Hannibal Barca Optimizer, qui transforme la bataille de Cannes en algorithme. Nous terminerons par une comparaison des trois approches. (Cliquer pour faire apparaître chaque carte.)</aside>
+</section>
+
+<!-- ===== PARTIE 1 · CP ===== -->
+<section class="slide section-slide" id="s-cp-section" data-theme="cp" data-section="01 · Programmation par contraintes">
+  <svg class="deco" viewBox="0 0 640 720">
+    <style>
+      .ge{stroke:#cfc8b6;stroke-width:3}
+      .gn{stroke:#1c2230;stroke-width:3;fill:#fffdf8}
+      .gn.a{animation:colA 6s infinite}.gn.b{animation:colB 6s infinite}
+      @keyframes colA{0%,20%{fill:#fffdf8}30%,70%{fill:#dc2626}80%,100%{fill:#fffdf8}}
+      @keyframes colB{0%,45%{fill:#fffdf8}55%,90%{fill:#15803d}100%{fill:#fffdf8}}
+    </style>
+    <line class="ge" x1="320" y1="140" x2="130" y2="330"/><line class="ge" x1="320" y1="140" x2="510" y2="330"/>
+    <line class="ge" x1="130" y1="330" x2="510" y2="330"/><line class="ge" x1="130" y1="330" x2="220" y2="560"/>
+    <line class="ge" x1="510" y1="330" x2="420" y2="560"/><line class="ge" x1="220" y1="560" x2="420" y2="560"/>
+    <circle class="gn a" cx="320" cy="140" r="48"/><circle class="gn b" cx="130" cy="330" r="48"/>
+    <circle class="gn" cx="510" cy="330" r="48"/><circle class="gn a" cx="220" cy="560" r="48"/>
+    <circle class="gn b" cx="420" cy="560" r="48"/>
+  </svg>
+  <div class="big-num">01</div>
+  <h2>Programmation <em>par contraintes</em></h2>
+  <p>Définir le problème par ses <strong>règles</strong>, le solveur fait le reste.</p>
+  <aside>Commençons par la programmation par contraintes, en anglais Constraint Programming, ou CP. Le dessin à droite annonce déjà l’exemple que nous traiterons : la coloration d’un graphe. L’idée centrale tient en une phrase : on définit le problème par ses règles, et le solveur fait le reste.</aside>
+</section>
+
+<section class="slide" id="s-cp-def" data-theme="cp" data-section="01 · Programmation par contraintes">
+  <p class="kicker">Définition</p>
+  <h2>Décrire le <em>quoi</em>, pas le comment</h2>
+  <p style="max-width:1300px">La <strong>programmation par contraintes</strong> est un paradigme <strong>déclaratif</strong> pour résoudre des problèmes combinatoires complexes.</p>
+  <div class="duo">
+    <div class="blk frag" data-step="1">
+      <span class="lab">Programmation classique</span>
+      <h3>Décrire <em style="color:var(--muted)">comment</em> trouver la solution</h3>
+      <p>Étapes, boucles, algorithme écrit à la main.</p>
+    </div>
+    <div class="arrow-op frag" data-step="2">→</div>
+    <div class="blk result frag" data-step="2">
+      <span class="lab">Programmation par contraintes</span>
+      <h3>Définir <em>ce qu’est</em> une solution valide</h3>
+      <p>Règles mathématiques et logiques ; un solveur cherche pour nous.</p>
+    </div>
+  </div>
+  <div class="banner frag" data-step="3">Séparation du <strong>modèle</strong> (ce que l’on veut) et de la <strong>résolution</strong> (comment on cherche).</div>
+  <aside>La programmation par contraintes est un paradigme déclaratif, utilisé pour résoudre des problèmes combinatoires complexes. (Clic 1) En programmation classique, on décrit comment trouver la solution : des étapes, des boucles, un algorithme écrit à la main. (Clic 2) En CP, on fait l’inverse : on définit ce qu’est une solution valide, avec des règles mathématiques et logiques, et un solveur cherche pour nous. (Clic 3) Retenez cette séparation : d’un côté le modèle, ce que l’on veut ; de l’autre la résolution, comment on cherche. Le développeur décrit, le solveur gère la mécanique.</aside>
+</section>
+
+<section class="slide" id="s-cp-csp" data-theme="cp" data-section="01 · Programmation par contraintes">
+  <p class="kicker">CSP · Constraint Satisfaction Problem</p>
+  <h2>Trois ingrédients</h2>
+  <div class="grid-3" style="margin-top:20px">
+    <div class="blk frag" data-step="1" style="min-height:360px">
+      <div class="icon-circle">x</div><h3>Variables</h3>
+      <p style="margin-bottom:16px">Les inconnues à déterminer.</p>
+      <span class="chip acc">l’heure d’un cours</span><span class="chip acc">une machine</span>
+    </div>
+    <div class="blk frag" data-step="2" style="min-height:360px">
+      <div class="icon-circle">D</div><h3>Domaines</h3>
+      <p style="margin-bottom:16px">L’ensemble fini des valeurs possibles de chaque variable.</p>
+      <span class="chip acc">8h</span><span class="chip acc">9h</span><span class="chip acc">…</span><span class="chip acc">18h</span>
+    </div>
+    <div class="blk frag" data-step="3" style="min-height:360px">
+      <div class="icon-circle">C</div><h3>Contraintes</h3>
+      <p style="margin-bottom:16px">Les règles qui limitent les combinaisons autorisées.</p>
+      <span class="chip acc">pas 2 cours dans la même salle au même moment</span>
+    </div>
+  </div>
+  <aside>Un problème de satisfaction de contraintes, ou CSP, repose sur trois éléments. (Clic 1) Les variables : ce sont les inconnues que l’on cherche à déterminer, par exemple l’heure d’un cours ou l’affectation d’une machine. (Clic 2) Les domaines : chaque variable a un ensemble fini de valeurs possibles, par exemple les créneaux horaires de 8h à 18h. (Clic 3) Les contraintes : ce sont les règles qui limitent les combinaisons autorisées, par exemple deux cours ne peuvent pas avoir lieu dans la même salle au même moment. Variables, domaines, contraintes : tout problème de CP s’écrit ainsi.</aside>
+</section>
+
+<section class="slide" id="s-cp-solve" data-theme="cp" data-section="01 · Programmation par contraintes">
+  <p class="kicker">Résolution</p>
+  <h2>Propager, puis <em>chercher</em></h2>
+  <div class="loop-wrap">
+    <svg viewBox="0 0 700 440">
+      <defs><marker id="lh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#667085"/></marker></defs>
+      <path id="lp" class="lpath" d="M210,90 L490,90 C610,90 610,350 490,350 L210,350 C90,350 90,90 210,90" marker-end="url(#lh)"/>
+      <circle r="11" fill="#2f5fe3"><animateMotion dur="7s" repeatCount="indefinite"><mpath href="#lp"/></animateMotion></circle>
+      <g class="lbox" data-on="1"><rect x="60" y="45" width="260" height="90" rx="18"/><text x="190" y="87">Propagation</text><text class="sub" x="190" y="115">filtrage des domaines</text></g>
+      <g class="lbox" data-on="2"><rect x="380" y="45" width="260" height="90" rx="18"/><text x="510" y="87">Hypothèse</text><text class="sub" x="510" y="115">on assigne une valeur</text></g>
+      <g class="lbox bad" data-on="3"><rect x="380" y="305" width="260" height="90" rx="18"/><text x="510" y="347">Impasse ?</text><text class="sub" x="510" y="375">domaine vide</text></g>
+      <g class="lbox" data-on="4"><rect x="60" y="305" width="260" height="90" rx="18"/><text x="190" y="347">Backtracking</text><text class="sub" x="190" y="375">autre branche</text></g>
+    </svg>
+    <div>
+      <ul class="pts">
+        <li class="frag dim" data-step="1"><span class="n">1</span><strong>Propagation</strong> : le solveur supprime les valeurs impossibles.</li>
+        <li class="frag dim" data-step="2"><span class="n">2</span><strong>Recherche</strong> : si le filtrage ne suffit plus, il fait une hypothèse.</li>
+        <li class="frag dim" data-step="3"><span class="n">3</span>La propagation est <strong>relancée</strong> après chaque décision.</li>
+        <li class="frag dim" data-step="4"><span class="n">4</span>En cas d’impasse : <strong>retour en arrière</strong> et nouvelle branche.</li>
+      </ul>
+    </div>
+  </div>
+  <aside>Comment le solveur trouve-t-il une solution ? Il combine deux mécanismes, que montre la boucle à gauche. (Clic 1) D’abord la propagation, ou filtrage : le solveur utilise les contraintes pour supprimer automatiquement des domaines toutes les valeurs impossibles. Cela réduit considérablement le problème avant même de faire la moindre supposition. (Clic 2) Quand la propagation ne suffit plus, vient la recherche : le solveur fait une hypothèse en attribuant une valeur à une variable. (Clic 3) Il relance alors la propagation. (Clic 4) Et en cas d’impasse, c’est-à-dire un domaine vide, il revient en arrière, le backtracking, pour tester une autre branche.</aside>
+</section>
+
+<section class="slide" id="s-cp-fc" data-theme="cp" data-section="01 · Programmation par contraintes">
+  <p class="kicker">Forward Checking</p>
+  <h2>Anticiper l’échec dès la décision</h2>
+  <p style="max-width:1250px">Un filtrage <strong>léger</strong> appliqué pendant la recherche : il ne regarde que les variables <strong>futures</strong>.</p>
+  <div class="steps-flow">
+    <div class="step-card frag dim" data-step="1"><div class="idx">1</div><h3>Assignation</h3><p>Le solveur choisit une variable non assignée et lui donne temporairement une valeur de son domaine.</p></div>
+    <div class="step-card frag dim" data-step="2"><div class="idx">2</div><h3>Filtrage ciblé</h3><p>Il examine uniquement les contraintes qui relient cette variable aux variables <strong>futures</strong>.</p></div>
+    <div class="step-card frag dim" data-step="3"><div class="idx">3</div><h3>Réduction</h3><p>Les valeurs incompatibles sont supprimées, temporairement, des domaines des variables futures.</p></div>
+    <div class="step-card bad frag dim" data-step="4"><div class="idx">4</div><h3>Impasse</h3><p>Si un domaine devient <strong>vide</strong>, la décision est annulée tout de suite : on évite d’explorer la branche.</p></div>
+  </div>
+  <aside>Parlons maintenant du Forward Checking, ou vérification en avant. C’est un algorithme de filtrage léger, utilisé pendant la recherche pour anticiper les échecs. Il ne regarde que les variables futures, celles qui n’ont pas encore de valeur. (Clic 1) Étape 1, l’assignation : le solveur choisit une variable non assignée et lui donne temporairement une valeur. (Clic 2) Étape 2, le filtrage ciblé : il examine uniquement les contraintes qui relient cette variable aux variables futures. (Clic 3) Étape 3, la réduction : les valeurs incompatibles sont supprimées, temporairement, de leurs domaines. (Clic 4) Étape 4, l’impasse : si un domaine devient vide, le solveur sait immédiatement que la décision mène à l’échec, il l’annule et n’explore pas la branche. On gagne beaucoup de temps.</aside>
+</section>
+
+<section class="slide" id="s-cp-sim" data-theme="cp" data-section="01 · Programmation par contraintes · Simulation">
+  <div class="sim-header">
+    <div><p class="kicker">Simulation animée</p><h2>Forward Checking sur une coloration de graphe</h2></div>
+    <div class="sim-controls">
+      <button class="btn" data-act="reset" title="Recommencer">⟲</button>
+      <button class="btn" data-act="prev">◀</button>
+      <button class="btn primary" data-act="next">Étape suivante ▶</button>
+      <span class="step-label"></span>
+    </div>
+  </div>
+  <div class="sim-cp">
+    <div class="graph-box" id="graph-box">
+      <svg viewBox="0 0 700 470"><g stroke="#8b93a5" stroke-width="5"><line x1="350" y1="95" x2="130" y2="340"/><line x1="350" y1="95" x2="570" y2="340"/><line x1="130" y1="340" x2="570" y2="340"/></g></svg>
+      <div class="gnode" id="nA" style="left:350px;top:95px">A</div>
+      <div class="gnode" id="nB" style="left:130px;top:340px">B</div>
+      <div class="gnode" id="nC" style="left:570px;top:340px">C</div>
+      <div class="gdom" id="dA" style="left:520px;top:80px"><span class="r">Rouge</span><span class="v">Vert</span><span class="empty">∅ vide</span></div>
+      <div class="gdom" id="dB" style="left:130px;top:405px"><span class="r">Rouge</span><span class="v">Vert</span><span class="empty">∅ vide</span></div>
+      <div class="gdom" id="dC" style="left:570px;top:405px"><span class="r">Rouge</span><span class="v">Vert</span><span class="empty">∅ vide</span></div>
+    </div>
+    <div>
+      <div class="narr" id="cp-narr"></div>
+      <div class="pseudo" style="margin-top:18px">
+        <div class="pl" data-on="1,3"><span class="kw">1.</span> Assigner une variable (A = Rouge, B = Vert)</div>
+        <div class="pl" data-on="2,4"><span class="kw">2.</span> Forward Checking : retirer la valeur des voisins</div>
+        <div class="pl" data-on="4,5"><span class="kw">3.</span> Domaine vide ? → retour en arrière</div>
+      </div>
+      <p class="muted" style="font-size:18px;margin-top:14px">Les trois régions sont voisines : deux couleurs ne suffisent pas, le triangle n’a pas de solution.</p>
+    </div>
+  </div>
+  <aside>Passons à la simulation, avec le bouton « Étape suivante ». Trois régions voisines A, B et C, deux couleurs, Rouge et Vert, et deux régions adjacentes ne doivent pas avoir la même couleur. État initial : tous les domaines valent Rouge, Vert. Étape 1 : on assigne A égal Rouge. Le Forward Checking retire Rouge des domaines de B et de C, qui deviennent Vert seulement. Étape 2 : on assigne B égal Vert. Le Forward Checking retire Vert du domaine de C, car B et C sont voisines : le domaine de C est vide, et le solveur revient en arrière immédiatement, sans avoir eu besoin d’essayer C. Conclusion : les trois régions étant toutes voisines, deux couleurs ne suffisent pas, le triangle n’a pas de solution.</aside>
+</section>
+
+<section class="slide" id="s-cp-uses" data-theme="cp" data-section="01 · Programmation par contraintes">
+  <p class="kicker">Cas d’usage</p>
+  <h2>Où la CP <em>excelle</em></h2>
+  <div class="grid-3" style="margin-top:24px">
+    <div class="blk frag" data-step="1" style="min-height:370px"><div class="icon-circle">⏱</div><h3>Planification et ordonnancement</h3><p style="margin-top:12px">Emplois du temps scolaires, rotations du personnel hospitalier, planification de production.</p></div>
+    <div class="blk frag" data-step="2" style="min-height:370px"><div class="icon-circle">⇢</div><h3>Logistique et transport</h3><p style="margin-top:12px">Tournées de véhicules (VRP), chargement de conteneurs, portes d’embarquement des aéroports.</p></div>
+    <div class="blk frag" data-step="3" style="min-height:370px"><div class="icon-circle">⚙</div><h3>Configuration de produits</h3><p style="margin-top:12px">Compatibilité des pièces d’un véhicule ou d’un ordinateur personnalisé.</p></div>
+  </div>
+  <aside>À quoi sert la CP en pratique ? Elle excelle dans les problèmes d’aide à la décision et d’optimisation. (Clic 1) Planification et ordonnancement : emplois du temps scolaires, rotations du personnel hospitalier, planification de la production en usine. (Clic 2) Logistique et transport : tournées de véhicules, le VRP, chargement de conteneurs, allocation des portes d’embarquement dans les aéroports. (Clic 3) Configuration de produits : vérifier la compatibilité des pièces lors de la personnalisation d’un véhicule ou d’un ordinateur.</aside>
+</section>
+
+<section class="slide" id="s-cp-bilan" data-theme="cp" data-section="01 · Programmation par contraintes">
+  <p class="kicker">Bilan</p>
+  <h2>Atouts et limites de la CP</h2>
+  <div class="grid-2" style="margin-top:12px">
+    <div class="blk result frag" data-step="1">
+      <span class="lab">Atouts</span>
+      <ul style="margin:0;padding-left:24px"><li>Modélisation <strong>naturelle</strong> et expressive</li><li><strong>Contraintes globales</strong> (AllDifferent, Cumulative)</li><li><strong>Complétude</strong> et preuve d’optimalité</li><li>Très efficace quand le problème est <strong>très contraint</strong></li></ul>
+    </div>
+    <div class="blk frag" data-step="2" style="border-color:rgba(220,38,38,.4)">
+      <span class="lab" style="color:var(--red)">Limites</span>
+      <ul style="margin:0;padding-left:24px"><li><strong>Explosion combinatoire</strong> à grande échelle</li><li>Variables <strong>continues</strong> peu adaptées (LP/MIP meilleurs)</li><li>Pas de <strong>relaxation globale</strong></li><li>Sensible aux <strong>heuristiques</strong> de recherche</li></ul>
+    </div>
+  </div>
+  <aside>Faisons le bilan. (Clic 1) Les atouts : une modélisation naturelle et expressive, qui permet d’écrire des règles non linéaires ou logiques sans les linéariser ; des contraintes globales comme AllDifferent ou Cumulative, avec des algorithmes de filtrage spécialisés ; la complétude, car la CP explore systématiquement et peut prouver qu’une solution est optimale ou qu’il n’y en a pas, ce que les métaheuristiques ne font pas ; et une grande efficacité sur les problèmes très contraints. (Clic 2) Les limites : une explosion combinatoire sur les très grands problèmes peu contraints ; une moindre adaptation aux variables continues, où la programmation linéaire est meilleure ; l’absence de relaxation globale, la CP raisonnant localement ; et une forte sensibilité aux heuristiques de recherche, c’est-à-dire à l’ordre dans lequel on teste variables et valeurs.</aside>
+</section>
+
+<!-- ===== PARTIE 2 · NEUROPTIMISER ===== -->
+<section class="slide section-slide" id="s-nn-section" data-theme="nn" data-section="02 · NeurOptimiser">
+  <svg class="deco" viewBox="0 0 640 720">
+    <style>
+      .sp{fill:#7c3aed;transform-box:fill-box;transform-origin:bottom;animation:spk 3s infinite}
+      @keyframes spk{0%,70%,100%{transform:scaleY(.08);opacity:.25}78%{transform:scaleY(1);opacity:1}90%{transform:scaleY(.2);opacity:.5}}
+    </style>
+    <g stroke="#cfc8b6" stroke-width="2"><line x1="40" y1="200" x2="600" y2="200"/><line x1="40" y1="360" x2="600" y2="360"/><line x1="40" y1="520" x2="600" y2="520"/><line x1="40" y1="680" x2="600" y2="680"/></g>
+    <rect class="sp" x="120" y="110" width="8" height="90" style="animation-delay:0s"/><rect class="sp" x="330" y="110" width="8" height="90" style="animation-delay:1.4s"/><rect class="sp" x="520" y="110" width="8" height="90" style="animation-delay:2.2s"/>
+    <rect class="sp" x="80" y="270" width="8" height="90" style="animation-delay:.5s"/><rect class="sp" x="260" y="270" width="8" height="90" style="animation-delay:1.9s"/><rect class="sp" x="470" y="270" width="8" height="90" style="animation-delay:.9s"/>
+    <rect class="sp" x="180" y="430" width="8" height="90" style="animation-delay:1.1s"/><rect class="sp" x="400" y="430" width="8" height="90" style="animation-delay:.2s"/><rect class="sp" x="560" y="430" width="8" height="90" style="animation-delay:2.6s"/>
+    <rect class="sp" x="140" y="590" width="8" height="90" style="animation-delay:1.7s"/><rect class="sp" x="300" y="590" width="8" height="90" style="animation-delay:.7s"/><rect class="sp" x="500" y="590" width="8" height="90" style="animation-delay:2.9s"/>
+  </svg>
+  <div class="big-num">02</div>
+  <h2>Neur<em>Optimiser</em></h2>
+  <p>Optimiser avec des <strong>impulsions</strong>, comme le cerveau.</p>
+  <p class="by">J. M. Cruz-Duarte &amp; E.-G. Talbi · Université de Lille / Inria · 2025</p>
+  <aside>Deuxième partie : NeurOptimiser. C’est un cadre de métaheuristique neuromorphique, introduit en 2025 par Jorge Cruz-Duarte et El-Ghazali Talbi, de l’Université de Lille et d’Inria. Il résout des problèmes d’optimisation continue de façon entièrement décentralisée, asynchrone et pilotée par des impulsions, les spikes. L’idée : optimiser avec des impulsions, comme le cerveau.</aside>
+</section>
+
+<section class="slide" id="s-nn-why" data-theme="nn" data-section="02 · NeurOptimiser">
+  <p class="kicker">Motivation</p>
+  <h2>Pourquoi s’inspirer du <em>cerveau</em> ?</h2>
+  <div class="duo">
+    <div class="blk frag" data-step="1">
+      <span class="lab">Métaheuristiques classiques · CPU</span>
+      <h3>Architecture de von Neumann</h3>
+      <p>Synchronisation centrale, goulots d’étranglement, <strong>forte consommation</strong> d’énergie.</p>
+    </div>
+    <div class="arrow-op frag" data-step="2">→</div>
+    <div class="blk result frag" data-step="2">
+      <span class="lab">Cerveau</span>
+      <h3>Impulsions asynchrones et locales</h3>
+      <p>Calcul <strong>parcimonieux</strong>, de quelques milliwatts à quelques watts.</p>
+    </div>
+  </div>
+  <div class="banner frag" data-step="3">NeurOptimiser = <strong>calcul neuromorphique</strong> + <strong>métaheuristique</strong> (paradigme des <em>Nheuristics</em>).</div>
+  <aside>Pourquoi s’inspirer du cerveau ? (Clic 1) Les métaheuristiques classiques, algorithmes évolutionnaires ou essaims particulaires, tournent sur des processeurs de type von Neumann. Elles consomment énormément d’énergie et souffrent des goulots d’étranglement liés à la synchronisation centrale. (Clic 2) Le cerveau, lui, traite l’information de façon asynchrone, locale et parcimonieuse, avec des impulsions électriques, pour quelques milliwatts à quelques watts. (Clic 3) L’objectif de NeurOptimiser est de fusionner calcul neuromorphique et métaheuristique, c’est le paradigme des Nheuristics. Au lieu d’utiliser un algorithme externe sur CPU pour optimiser un réseau, la recherche et la coordination émergent directement de la dynamique des neurones.</aside>
+</section>
+
+<section class="slide" id="s-nn-snn" data-theme="nn" data-section="02 · NeurOptimiser">
+  <p class="kicker">Rappel · Spiking Neural Networks</p>
+  <h2>Le neurone à <em>impulsions</em></h2>
+  <div class="grid-2" style="grid-template-columns:760px 1fr;gap:44px;align-items:start">
+    <div class="panel" style="padding:18px 22px">
+      <p class="panel-title">Potentiel de membrane v(t) · simulation LIF en direct</p>
+      <svg class="plot" id="lif-plot" viewBox="0 0 700 300"></svg>
+      <div class="slider-row"><span>Courant d’entrée</span><input type="range" id="lif-i" min="0.6" max="2.4" step="0.05" value="1.3"/><span id="lif-i-v">1,30</span></div>
+    </div>
+    <ul class="pts">
+      <li class="frag dim" data-step="1"><span class="n">1</span><strong>Événementiel</strong> : le neurone reste inactif tant qu’il ne reçoit pas de stimulus.</li>
+      <li class="frag dim" data-step="2"><span class="n">2</span>Il <strong>accumule</strong> les courants dans son potentiel v(t).</li>
+      <li class="frag dim" data-step="3"><span class="n">3</span>Seuil franchi → <strong>spike</strong> (0 ou 1), puis le potentiel est <strong>réinitialisé</strong>.</li>
+    </ul>
+  </div>
+  <aside>Un rappel sur les réseaux de neurones à impulsions, les SNN, troisième génération de réseaux de neurones artificiels. Le graphique montre un neurone en direct, et vous pouvez bouger le curseur du courant d’entrée : plus il est fort, plus les spikes sont fréquents. (Clic 1) Le traitement est événementiel : contrairement aux réseaux classiques qui calculent à chaque cycle d’horloge, le neurone reste inactif tant qu’il ne reçoit pas de stimulus. (Clic 2) Il accumule les courants d’entrée dans son potentiel de membrane v de t. (Clic 3) Quand ce potentiel franchit un seuil critique, le neurone émet un spike, une impulsion binaire 0 ou 1, et son potentiel est réinitialisé.</aside>
+</section>
+
+<section class="slide" id="s-nn-models" data-theme="nn" data-section="02 · NeurOptimiser">
+  <p class="kicker">Modèles neuronaux</p>
+  <h2>Deux modèles de neurone</h2>
+  <div class="grid-2">
+    <div class="blk frag" data-step="1">
+      <span class="lab">Simple</span><h3>LIF · Leaky Integrate-and-Fire</h3>
+      <p style="margin-bottom:10px">Une membrane assimilée à un <strong>condensateur avec fuite</strong>.</p>
+      <svg class="plot" id="m-lif" viewBox="0 0 560 200"></svg>
+    </div>
+    <div class="blk result frag" data-step="2">
+      <span class="lab">Riche</span><h3>Izhikevich</h3>
+      <p style="margin-bottom:10px">Non linéaire, <strong>2 variables</strong> (potentiel v, récupération u) : décharges régulières, rafales, résonance.</p>
+      <svg class="plot" id="m-izh" viewBox="0 0 560 200"></svg>
+    </div>
+  </div>
+  <aside>Deux modèles de neurone sont utilisés. (Clic 1) Le LIF, Leaky Integrate-and-Fire : le modèle simple, qui assimile la membrane à un condensateur avec fuite. (Clic 2) Le modèle d’Izhikevich : non linéaire, à deux variables, le potentiel de membrane v et une variable de récupération u. Il reproduit des comportements biologiques riches, décharges régulières, rafales, résonance, à faible coût de calcul. Sur le graphique, on voit justement des décharges régulières puis des rafales. Cette richesse de dynamique sera utile pour l’exploration.</aside>
+</section>
+
+<section class="slide" id="s-nn-arch" data-theme="nn" data-section="02 · NeurOptimiser">
+  <p class="kicker">Architecture · puces Intel Loihi 2 via Lava</p>
+  <h2>Des agents autonomes : les <em>NHU</em></h2>
+  <div class="arch">
+    <div class="frag" data-step="1">
+      <div class="blk result" style="padding:26px 28px">
+        <span class="lab">Neuromorphic Heuristic Unit</span>
+        <h3 style="margin-bottom:10px">Chaque NHU = une solution candidate x<sub>i</sub> ∈ ℝ<sup>d</sup></h3>
+        <p style="margin-bottom:14px">Cinq sous-processus :</p>
+        <span class="chip acc">Spiking Core</span><span class="chip acc">Selector</span><span class="chip acc">Spiking Handler</span><span class="chip acc">Sender</span><span class="chip acc">Receiver</span>
+        <p style="font-size:18px;margin:12px 0 0">Le Spiking Core contient <strong>d neurones</strong>, un par dimension du problème.</p>
+      </div>
+    </div>
+    <div>
+      <p class="panel-title frag" data-step="2">Trois couches de coordination asynchrones</p>
+      <div class="lane frag" data-step="2"><div class="bar"></div><div><h3>Tensor Contraction Layer</h3><p>Propage les spikes de chaque unité vers ses voisins.</p></div></div>
+      <div class="lane frag" data-step="3"><div class="bar"></div><div><h3>Neighbour Manager</h3><p>Agrège les meilleures positions et fitness des voisins.</p></div></div>
+      <div class="lane frag" data-step="4"><div class="bar"></div><div><h3>High-Level Selector</h3><p>Identifie la meilleure solution globale g et la diffuse.</p></div></div>
+    </div>
+  </div>
+  <aside>L’architecture est conçue pour des puces neuromorphiques comme Intel Loihi 2, via le framework Lava. Elle repose sur une population de n agents autonomes appelés NHU, Neuromorphic Heuristic Units. (Clic 1) Chaque NHU représente une solution candidate x i dans R d, et intègre cinq sous-processus : le Spiking Core, qui contient d neurones, un par dimension du problème, et fait évoluer la solution ; le Selector, qui évalue la fonction objectif et mémorise la meilleure position personnelle ; et le Spiking Handler, le Sender et le Receiver, qui gèrent les entrées et sorties, spikes binaires et positions ou scores réels. (Clic 2) Trois couches de coordination asynchrones : la Tensor Contraction Layer propage les spikes vers les voisins selon une matrice d’adjacence. (Clic 3) Le Neighbour Manager agrège les meilleures positions et fitness des voisins proches. (Clic 4) Le High-Level Selector identifie la meilleure solution globale g et la diffuse à toutes les unités.</aside>
+</section>
+
+<section class="slide" id="s-nn-mech" data-theme="nn" data-section="02 · NeurOptimiser">
+  <p class="kicker">Mécanisme de fonctionnement</p>
+  <h2>De la position au <em>spike</em>, puis à la nouvelle solution</h2>
+  <div class="steps-flow" style="margin-top:6px">
+    <div class="step-card frag dim" data-step="1" style="min-height:300px"><div class="idx">1</div><h3>Conversion</h3><p>La position x devient un état neuronal v = T(x), centré sur un point de référence (meilleur personnel et global).</p></div>
+    <div class="step-card frag dim" data-step="2" style="min-height:300px"><div class="idx">2</div><h3>Spike</h3><p>Émis quand v franchit un <strong>seuil adaptatif</strong> (lié à la distance |g − p|), ou quand un neurone voisin l’active.</p></div>
+    <div class="step-card frag dim" data-step="3" style="min-height:300px"><div class="idx">3</div><h3>Perturbation</h3><p>Règle inspirée de l’<strong>évolution différentielle</strong> (DE/current-to-rand/1) : projection vers des zones prometteuses.</p></div>
+    <div class="step-card frag dim" data-step="4" style="min-height:300px"><div class="idx">4</div><h3>Sélection</h3><p>x = T⁻¹(v) est évaluée : <strong>sélection gloutonne</strong>, on garde la position si elle améliore le meilleur personnel.</p></div>
+  </div>
+  <div class="grid-2" style="margin-top:20px;gap:22px">
+    <div class="banner frag" data-step="5" style="font-size:21px;margin:0"><strong>Sans spike</strong> : dynamique continue, exploration locale fluide.</div>
+    <div class="banner frag" data-step="5" style="font-size:21px;margin:0"><strong>Avec spike</strong> : réinitialisation brutale = opérateur de perturbation.</div>
+  </div>
+  <aside>Voyons le mécanisme, en quatre étapes. (Clic 1) Conversion : la position candidate x est convertie en un état neuronal v égal à T de x, centré autour d’un point de référence, combinaison du meilleur personnel et du meilleur global. (Clic 2) Spike : il est généré soit en interne, quand v franchit un seuil adaptatif, souvent proportionnel à la distance entre le meilleur global et le meilleur personnel, soit en externe, quand un neurone voisin envoie un spike d’activation. (Clic 3) Perturbation : les auteurs utilisent une règle inspirée de l’évolution différentielle, DE current-to-rand 1, pour projeter la solution vers des zones prometteuses. (Clic 4) Sélection : l’état est reconverti en position par T inverse, évalué, et conservé seulement s’il améliore le meilleur personnel : c’est une sélection gloutonne. (Clic 5) En résumé : sans spike, le neurone suit sa dynamique continue, ce qui donne une exploration locale fluide ; avec un spike, la réinitialisation brutale agit comme un opérateur de perturbation.</aside>
+</section>
+
+<section class="slide" id="s-nn-comm" data-theme="nn" data-section="02 · NeurOptimiser">
+  <p class="kicker">Communication entre unités</p>
+  <h2>100 % <em>asynchrone</em>, sans horloge centrale</h2>
+  <div class="net-wrap">
+    <svg id="net-svg" viewBox="0 0 560 460"></svg>
+    <div>
+      <div class="blk frag" data-step="1" style="margin-bottom:18px">
+        <span class="lab">Canal 1 · événementiel binaire</span>
+        <p>Les <strong>spikes</strong> S sont contractés avec les poids synaptiques W (ET/OU) : matrice d’activation A, <strong>réactions en chaîne</strong>.</p>
+      </div>
+      <div class="blk frag" data-step="2">
+        <span class="lab">Canal 2 · information</span>
+        <p>Les <strong>positions</strong> de référence (P<sub>n</sub> et g) sont mises à jour dès qu’une meilleure solution est publiée.</p>
+      </div>
+    </div>
+  </div>
+  <aside>La communication est 100 % asynchrone, sans horloge centrale. Sur le schéma, chaque neurone émet de façon irrégulière et les impulsions voyagent vers les voisins sans horloge commune. Deux canaux. (Clic 1) Le canal événementiel binaire : la matrice des spikes S est contractée par la Tensor Contraction Layer avec le tenseur de poids synaptiques W, par une opération logique ET ou OU, pour produire la matrice d’activation A. Cela déclenche des réactions en chaîne entre unités connectées. (Clic 2) Le canal d’information : le Neighbour Manager et le High-Level Selector mettent à jour les positions de référence, celles des voisins et le meilleur global g, dès que de nouvelles solutions améliorées sont publiées par les Senders.</aside>
+</section>
+
+<section class="slide" id="s-nn-res" data-theme="nn" data-section="02 · NeurOptimiser">
+  <p class="kicker">Résultats expérimentaux</p>
+  <h2>Rapide, linéaire, <em>sobre</em> en énergie</h2>
+  <div class="stats">
+    <div class="stat frag" data-step="1"><div class="v"><span class="count" data-to="24" data-dec="0">24</span></div><span class="u">fonctions BBOB</span><p>Séparables, unimodales, multimodales, jusqu’à 40 dimensions.</p></div>
+    <div class="stat frag" data-step="2"><div class="v">&lt;<span class="count" data-to="12" data-dec="0">12</span></div><span class="u">ms / étape</span><p>Par unité, croissance linéaire avec la dimension.</p></div>
+    <div class="stat frag" data-step="3"><div class="v"><span class="count" data-to="0.67" data-dec="2">0,67</span></div><span class="u">mJ / étape</span><p>Estimation sur puce Intel Loihi.</p></div>
+    <div class="stat frag" data-step="4"><div class="v"><span class="count" data-to="1.35" data-dec="2">1,35</span></div><span class="u">W pire cas</span><p>90 unités en 40D : idéal Edge AI et robotique.</p></div>
+  </div>
+  <div class="banner frag" data-step="5" style="margin-top:26px">Izhikevich + mutation DE converge plus vite que les modèles linéaires ; la variante <strong>hybride 50/50</strong> est la plus robuste.</div>
+  <aside>Les résultats expérimentaux. (Clic 1) L’algorithme est évalué sur la suite de référence BBOB, 24 fonctions séparables, unimodales ou multimodales, jusqu’à 40 dimensions, sur la plateforme Intel Lava. (Clic 2) Le temps de calcul par unité reste inférieur à 12 millisecondes par étape et croît linéairement avec la dimension. (Clic 3) Estimation sur puce Intel Loihi : environ 0,67 millijoule par étape. (Clic 4) Et 1,35 watt au pire cas pour 90 unités en dimension 40, ce qui est idéal pour l’informatique embarquée, l’Edge AI, et la robotique autonome. (Clic 5) Côté performance : les variantes avec le modèle d’Izhikevich couplé à la mutation DE convergent nettement plus vite que les modèles linéaires, et la variante hybride, 50 % linéaire et 50 % Izhikevich, est la plus robuste grâce à la diversité de ses dynamiques.</aside>
+</section>
+
+<section class="slide" id="s-nn-lim" data-theme="nn" data-section="02 · NeurOptimiser">
+  <p class="kicker">Limites actuelles</p>
+  <h2>Ce qui reste à améliorer</h2>
+  <div class="grid-3" style="margin-top:22px">
+    <div class="blk frag" data-step="1" style="min-height:340px"><div class="icon-circle">↗</div><h3>Haute dimension</h3><p style="margin-top:12px">Fonctions mal conditionnées ou très multimodales (20D–40D) : les performances plafonnent avec un budget limité.</p></div>
+    <div class="blk frag" data-step="2" style="min-height:340px"><div class="icon-circle">⛓</div><h3>Règles fixes</h3><p style="margin-top:12px">Une seule règle de perturbation et une affectation statique des modèles neuronaux limitent l’adaptation.</p></div>
+    <div class="blk frag" data-step="3" style="min-height:340px"><div class="icon-circle">▣</div><h3>Déploiement matériel</h3><p style="margin-top:12px">Validations surtout par simulation CPU (Lava) : accès restreint au matériel neuromorphique.</p></div>
+  </div>
+  <aside>Les limites actuelles. (Clic 1) En haute dimension, sur des fonctions mal conditionnées ou très multimodales, entre 20 et 40 dimensions, les performances plafonnent quand le budget d’évaluations est limité. (Clic 2) Les règles sont fixes : une seule règle de perturbation et une affectation statique des modèles neuronaux limitent l’adaptation à des paysages complexes. (Clic 3) Le déploiement matériel : bien que conçu pour Loihi 2, les validations à grande échelle reposent surtout sur des simulations CPU via Lava, à cause de l’accès restreint au matériel neuromorphique.</aside>
+</section>
+
+<!-- ===== PARTIE 3 · HBO ===== -->
+<section class="slide section-slide" id="s-hb-section" data-theme="hb" data-section="03 · Hannibal Barca Optimizer">
+  <svg class="deco" viewBox="0 0 640 720">
+    <style>
+      .pc{fill:none;stroke:#c2410c;stroke-width:8;stroke-linecap:round;stroke-dasharray:520;stroke-dashoffset:520;animation:pcd 4s ease-in-out infinite alternate}
+      @keyframes pcd{to{stroke-dashoffset:0}}
+      .pd{fill:#5b6478;animation:pdp 4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+      @keyframes pdp{from{opacity:1}to{opacity:.4;transform:scale(.8)}}
+    </style>
+    <path class="pc" d="M40,120 C260,120 340,300 330,420"/><path class="pc" d="M600,120 C380,120 300,300 310,420" style="animation-delay:.2s"/>
+    <path class="pc" d="M40,640 C260,640 330,520 322,460" style="animation-delay:.4s"/><path class="pc" d="M600,640 C380,640 310,520 318,460" style="animation-delay:.6s"/>
+    <g><circle class="pd" cx="300" cy="400" r="14"/><circle class="pd" cx="340" cy="380" r="14"/><circle class="pd" cx="320" cy="440" r="14"/><circle class="pd" cx="360" cy="430" r="14"/><circle class="pd" cx="290" cy="350" r="14"/><circle class="pd" cx="330" cy="330" r="14"/></g>
+  </svg>
+  <div class="big-num">03</div>
+  <h2>Hannibal Barca <em>Optimizer</em></h2>
+  <p>Encercler l’optimum comme <strong>Cannes</strong> encercla Rome.</p>
+  <p class="by">M. W. Ouertani, G. Manita &amp; O. Korbaa · 2025</p>
+  <aside>Troisième partie : le Hannibal Barca Optimizer, ou HBO, proposé en 2025 par Mohamed Wajdi Ouertani, Gaith Manita et Ouajdi Korbaa. C’est une métaheuristique à population qui résout des problèmes d’optimisation globale non convexes et de haute dimension, en transposant les tactiques militaires du général carthaginois. Le dessin montre le principe : deux pinces qui se referment sur une cible.</aside>
+</section>
+
+<section class="slide" id="s-hb-cannes" data-theme="hb" data-section="03 · Hannibal Barca Optimizer">
+  <p class="kicker">Bataille de Cannes · 216 av. J.-C.</p>
+  <h2>Le <em>double enveloppement</em></h2>
+  <div class="cannes-wrap">
+    <svg class="cannes" id="cannes" viewBox="0 0 900 540">
+      <rect class="halo" x="195" y="40" width="510" height="420" rx="30"/>
+      <g class="cen"><rect x="300" y="70" width="300" height="54" rx="12"/><text x="450" y="97" fill="#1c2230">Centre carthaginois</text></g>
+      <g class="rom"><rect x="330" y="190" width="240" height="150" rx="14"/><text x="450" y="265" fill="#fffdf8">Légions romaines</text></g>
+      <rect class="lw" x="230" y="150" width="54" height="280" rx="12"/><rect class="rw" x="616" y="150" width="54" height="280" rx="12"/>
+      <rect class="rear" x="300" y="390" width="300" height="50" rx="12"/>
+    </svg>
+    <div class="legend">
+      <div class="lg frag" data-step="1"><i style="background:#f2b79a"></i><p><strong>Centre faible</strong> : recule pour attirer les Romains vers l’avant.</p></div>
+      <div class="lg frag" data-step="2"><i style="background:var(--hb)"></i><p><strong>Ailes fortes</strong> (infanterie, cavalerie) : se déploient sur les côtés.</p></div>
+      <div class="lg frag" data-step="3"><i style="background:var(--hb)"></i><p>Les ailes <strong>se referment</strong> derrière l’ennemi.</p></div>
+      <div class="lg frag" data-step="4"><i style="background:#5b6478"></i><p><strong>Encerclement</strong> : l’armée supérieure en nombre est neutralisée.</p></div>
+    </div>
+  </div>
+  <aside>D’où vient l’inspiration ? Hannibal Barca, 247 à 183 avant J.-C., est un général carthaginois célèbre pour ses campagnes contre Rome pendant la deuxième guerre punique. À la bataille de Cannes, en 216 avant J.-C., en infériorité numérique face aux légions romaines, il remporte une victoire décisive par un double enveloppement. (Clic 1) Il place volontairement ses troupes les plus faibles au centre, qui reculent pour attirer les Romains vers l’avant. (Clic 2) Ses meilleures unités, infanterie et cavalerie, sont sur les ailes et se déploient sur les côtés. (Clic 3) Une fois le centre romain enfoncé, les ailes se referment derrière l’ennemi. (Clic 4) L’armée supérieure en nombre est encerclée et neutralisée. HBO transpose cette logique dans l’espace de recherche.</aside>
+</section>
+
+<section class="slide" id="s-hb-armies" data-theme="hb" data-section="03 · Hannibal Barca Optimizer">
+  <p class="kicker">Principe de l’algorithme</p>
+  <h2>Deux armées, <em>trois</em> groupes</h2>
+  <p style="max-width:1300px">La population de N<sub>p</sub> solutions candidates est divisée en deux armées aux rôles asymétriques.</p>
+  <div class="armybar frag fade-only" data-step="1"><div class="b b63"><span>Romaine ≈ 63 %</span></div><div class="b b37"><span>Carthaginoise 37 %</span></div></div>
+  <div class="armies-txt frag" data-step="2">
+    <div style="width:63%"><h3>Armée romaine (N<sub>R</sub>)</h3><p>Les solutions à <strong>encercler</strong> et à faire converger vers l’optimum.</p></div>
+    <div style="width:37%;padding-right:0"><h3>Armée carthaginoise (N<sub>C</sub>)</h3><p>Pilote la manœuvre d’encerclement et <strong>guide</strong> la recherche.</p></div>
+  </div>
+  <div class="frag" data-step="3" style="margin-top:28px">
+    <p class="panel-title">Chaque armée est subdivisée en trois unités tactiques</p>
+    <span class="chip acc">Aile gauche</span><span class="chip acc">Centre</span><span class="chip acc">Aile droite</span>
+    <span class="muted" style="font-size:19px;margin-left:10px">→ règles de déplacement différenciées</span>
+  </div>
+  <aside>HBO modélise l’espace de recherche comme un champ de bataille. La population de N p solutions candidates est divisée en deux armées aux rôles asymétriques. (Clic 1) La barre montre le partage. (Clic 2) L’armée romaine, environ 63 % de la population : ce sont les solutions à encercler et à faire converger vers l’optimum. L’armée carthaginoise, les 37 % restants : elle pilote la manœuvre d’encerclement et guide la recherche. (Clic 3) Chaque armée est ensuite subdivisée en trois groupes tactiques, aile gauche, centre et aile droite, ce qui permet d’appliquer des règles de déplacement différentes selon le rôle de chaque agent.</aside>
+</section>
+
+<section class="slide" id="s-hb-mech" data-theme="hb" data-section="03 · Hannibal Barca Optimizer">
+  <p class="kicker">Deux mécanismes complémentaires</p>
+  <h2>Exploiter par la <em>pince</em>, explorer par la <em>parallaxe</em></h2>
+  <div class="grid-2">
+    <div class="blk frag" data-step="1">
+      <svg class="mini" viewBox="0 0 560 230">
+        <rect class="wl" x="40" y="60" width="38" height="110" rx="10" fill="#c2410c"/>
+        <rect class="wr" x="482" y="60" width="38" height="110" rx="10" fill="#c2410c"/>
+        <rect class="cb" x="250" y="150" width="60" height="26" rx="8" fill="#f2b79a"/>
+        <path d="M280 108 l9 -18 l9 18 l-9 -5z" fill="#15803d" transform="translate(-9 -6)"/>
+        <circle cx="280" cy="100" r="12" fill="#15803d"/>
+      </svg>
+      <span class="lab" style="color:var(--hb)">Exploitation</span><h3>Pincer Movement</h3>
+      <p style="font-size:20px;margin-top:8px">Les ailes <strong>se resserrent</strong> autour de la meilleure solution X<sub>best</sub> ; le centre <strong>recule</strong> pour attirer les Romains.</p>
+    </div>
+    <div class="blk frag" data-step="2">
+      <svg class="mini" viewBox="0 0 560 230">
+        <g stroke="#c2410c" stroke-width="3" class="flow" opacity=".8"><line x1="80" y1="190" x2="420" y2="90"/><line x1="280" y1="205" x2="420" y2="90"/><line x1="500" y1="190" x2="420" y2="90"/></g>
+        <circle cx="80" cy="190" r="14" fill="#5b6478"/><circle cx="280" cy="205" r="14" fill="#5b6478"/><circle cx="500" cy="190" r="14" fill="#5b6478"/>
+        <circle cx="420" cy="90" r="20" fill="none" stroke="#15803d" stroke-width="4"/><circle cx="420" cy="90" r="7" fill="#15803d"/>
+      </svg>
+      <span class="lab" style="color:var(--hb)">Exploration</span><h3>Parallax Learning</h3>
+      <p style="font-size:20px;margin-top:8px">Plusieurs <strong>points de vue</strong> (position actuelle, meilleur voisin, meilleur global) pour garder la <strong>diversité</strong>.</p>
+    </div>
+  </div>
+  <aside>Deux mécanismes complémentaires. (Clic 1) Le Pincer Movement, la manœuvre en pince, assure l’exploitation locale et la convergence. Les ailes carthaginoises gauche et droite convergent progressivement autour de la meilleure solution globale X best, en resserrant l’étau sur les positions romaines, tandis que le centre carthaginois recule de manière contrôlée pour attirer les Romains vers le cœur de la zone prometteuse. (Clic 2) Le Parallax Learning, l’apprentissage par parallaxe, renforce l’exploration globale et évite la stagnation dans des optima locaux. Inspiré de la perception de la profondeur par décalage du point de vue, il permet d’évaluer une position en combinant plusieurs perspectives : la position actuelle, le meilleur voisin et le meilleur global. Les vecteurs de déplacement ainsi calculés maintiennent une forte diversité dans la population.</aside>
+</section>
+
+<section class="slide" id="s-hb-phases" data-theme="hb" data-section="03 · Hannibal Barca Optimizer">
+  <p class="kicker">Tripartite Progression</p>
+  <h2>Trois phases, calquées sur <em>Cannes</em></h2>
+  <div class="grid-3" style="margin-top:18px">
+    <div class="blk phase-card frag" data-step="1">
+      <svg viewBox="0 0 220 220"><circle class="ring" cx="110" cy="110" r="100"/><g class="pdot-g"><circle class="pdot" cx="50" cy="70" r="8"/><circle class="pdot" cx="160" cy="55" r="8"/><circle class="pdot" cx="170" cy="150" r="8"/><circle class="pdot" cx="70" cy="165" r="8"/><circle class="pdot" cx="110" cy="110" r="8"/><circle class="pdot" cx="35" cy="125" r="8"/></g></svg>
+      <span class="tag">1 · Exploration</span><h3>Encerclement initial</h3><p>Déploiement large pour cartographier l’espace et repérer les bassins d’attraction.</p>
+    </div>
+    <div class="blk phase-card frag" data-step="2">
+      <svg viewBox="0 0 220 220"><circle class="ring" cx="110" cy="110" r="66"/><g><circle class="pdot" cx="70" cy="85" r="8"/><circle class="pdot" cx="145" cy="80" r="8"/><circle class="pdot" cx="150" cy="135" r="8"/><circle class="pdot" cx="80" cy="145" r="8"/><circle class="pdot" cx="110" cy="110" r="8"/><circle class="pdot" cx="62" cy="115" r="8"/></g></svg>
+      <span class="tag">2 · Transition</span><h3>Pression et resserrement</h3><p>Pincer + Parallax guident vers les zones prometteuses sans tomber dans les pièges locaux.</p>
+    </div>
+    <div class="blk result phase-card frag" data-step="3">
+      <svg viewBox="0 0 220 220"><circle class="ring" cx="110" cy="110" r="34"/><g><circle class="pdot" cx="92" cy="98" r="8"/><circle class="pdot" cx="128" cy="96" r="8"/><circle class="pdot" cx="130" cy="124" r="8"/><circle class="pdot" cx="94" cy="126" r="8"/><circle class="pdot" cx="110" cy="110" r="8"/></g></svg>
+      <span class="tag">3 · Exploitation</span><h3>Enveloppement final</h3><p>Le rayon d’action des ailes se réduit drastiquement autour de X<sub>best</sub>.</p>
+    </div>
+  </div>
+  <aside>La progression tripartite structure l’optimisation dans le temps, en trois phases calquées sur la bataille de Cannes. (Clic 1) Phase 1, l’encerclement initial, c’est l’exploration : déploiement large des unités pour cartographier l’espace et repérer les bassins d’attraction. (Clic 2) Phase 2, pression et resserrement, c’est la transition : le Pincer Movement et le Parallax Learning agissent ensemble pour guider les solutions vers les zones à fort potentiel en évitant les pièges locaux. (Clic 3) Phase 3, l’enveloppement final, c’est l’exploitation : le rayon d’action des ailes se réduit drastiquement autour de X best pour affiner la précision. Remarquez sur les dessins le cercle qui rétrécit de gauche à droite.</aside>
+</section>
+
+<section class="slide dense" id="s-hb-sim" data-theme="hb" data-section="03 · Hannibal Barca Optimizer · Simulation">
+  <div class="sim-header">
+    <div><p class="kicker">Simulation animée · illustration simplifiée</p><h2>Une armée qui se resserre autour de l’optimum</h2></div>
+    <div class="sim-controls">
+      <button class="btn" id="hb-reset" title="Recommencer">⟲</button>
+      <button class="btn primary" id="hb-play">Pause ❚❚</button>
+    </div>
+  </div>
+  <div class="sim-hb">
+    <canvas id="hb-canvas" width="1280" height="1280"></canvas>
+    <div>
+      <div class="kpis"><div class="kpi"><b id="hb-it">0</b><span>Itération</span></div><div class="kpi"><b id="hb-best">—</b><span>Meilleure fitness</span></div></div>
+      <div class="dotlg"><span><i style="background:#5b6478"></i>Romains</span><span><i style="background:#c2410c"></i>Carthaginois</span><span><i style="background:#15803d"></i>X<sub>best</sub></span></div>
+      <div class="banner" style="font-size:20px;margin:0 0 14px" id="hb-phase">Phase 1 · exploration</div>
+      <p style="font-size:18px" class="muted">Les ailes carthaginoises (de part et d’autre de X<sub>best</sub>) resserrent leur rayon ; les Romains subissent la pression et le parallax. Sélection gloutonne à chaque itération. Illustration de la dynamique, pas l’implémentation officielle.</p>
+    </div>
+  </div>
+  <aside>Voici une illustration simplifiée sur une fonction multimodale. Précision importante : ce n’est pas l’implémentation officielle, seulement la dynamique. Les carthaginois, en orange, forment deux ailes de part et d’autre de la meilleure solution X best, en vert, et resserrent leur rayon au fil des itérations. Les romains, en gris, subissent la pression avec une part d’aléa, ce qui simule le parallax. À chaque itération, une sélection gloutonne conserve les meilleures positions. À droite, on suit l’itération, la meilleure fitness qui converge vers zéro, et la phase en cours : exploration, transition, puis exploitation. Les boutons permettent de mettre en pause ou de recommencer.</aside>
+</section>
+
+<section class="slide" id="s-hb-algo" data-theme="hb" data-section="03 · Hannibal Barca Optimizer">
+  <p class="kicker">Pseudo-code</p>
+  <h2>L’algorithme en <em>quelques lignes</em></h2>
+  <div class="grid-2" style="grid-template-columns:900px 1fr;gap:44px;align-items:start">
+    <div class="pseudo big">
+      <div class="pl"><span class="fn">HBO</span>(N<sub>p</sub>, D, [LB, UB], Max_iter)</div>
+      <div class="pl" data-on="1"><span class="kw">1.</span> Initialiser la population X ; trouver X_best</div>
+      <div class="pl" data-on="2"><span class="kw">2.</span> N_R = round(0,63·N_p) ; N_C = N_p − N_R</div>
+      <div class="pl" data-on="2"><span class="kw">3.</span> Répartir chaque armée : gauche, centre, droite</div>
+      <div class="pl" data-on="3"><span class="kw">4.</span> Pour t = 1 à Max_iter : coefficients de progression</div>
+      <div class="pl ind" data-on="4">Carthaginois : centre → repli vers X_best</div>
+      <div class="pl ind" data-on="4">ailes → Pincer Movement autour de X_best</div>
+      <div class="pl ind" data-on="5">Romains : pression + Parallax Learning</div>
+      <div class="pl ind" data-on="6">Vérifier les bornes, évaluer, sélection gloutonne</div>
+      <div class="pl" data-on="7"><span class="kw">5.</span> Retourner X_best</div>
+    </div>
+    <div>
+      <div class="blk frag" data-step="1" style="margin-bottom:18px"><span class="lab">Complexité</span><h3 class="mono" style="font-size:26px">O(Max_iter × N<sub>p</sub> × D)</h3></div>
+      <p class="frag" data-step="2" style="font-size:21px">Implémentations officielles en <strong>Python</strong> et <strong>MATLAB</strong> (GitHub et MATLAB Central).</p>
+    </div>
+  </div>
+  <aside>Voici le pseudo-code, en quelques lignes. Un : on initialise aléatoirement la population dans les bornes, on évalue et on identifie X best. Deux : on divise N p en armée romaine, N R égal 0,63 fois N p arrondi, et carthaginoise, le reste, puis chaque armée en trois unités. Trois : pour chaque itération, on met à jour les coefficients adaptatifs de la progression tripartite. Quatre : les carthaginois, le centre se replie vers X best, les ailes appliquent le Pincer Movement autour de X best. Cinq : les romains subissent la pression de l’encerclement et le Parallax Learning diversifie leur trajectoire. Six : on vérifie les bornes, on évalue, sélection gloutonne et mise à jour de X best. À la fin, on retourne X best. (Clic 1) La complexité est O de Max_iter fois N p fois D, où D est la dimension. (Clic 2) Les implémentations officielles existent en Python et MATLAB.</aside>
+</section>
+
+<section class="slide" id="s-hb-res" data-theme="hb" data-section="03 · Hannibal Barca Optimizer">
+  <p class="kicker">Applications et résultats</p>
+  <h2>Performant sur trois <em>terrains</em></h2>
+  <div class="grid-3" style="margin-top:22px">
+    <div class="stat frag" data-step="1" style="min-height:340px"><div class="v" style="font-size:66px">CEC2022</div><span class="u">Fonctions de référence</span><p>Face à <strong>huit métaheuristiques récentes</strong> : convergence plus rapide et grande précision (multimodales, hybrides).</p></div>
+    <div class="stat frag" data-step="2" style="min-height:340px"><div class="v">13</div><span class="u">Problèmes d’ingénierie</span><p>Sous contraintes : poutre en porte-à-faux, réducteur à engrenages, treillis, réservoir sous pression.</p></div>
+    <div class="stat frag" data-step="3" style="min-height:340px"><div class="v" style="font-size:66px">Images</div><span class="u">Seuillage multiniveau</span><p>Meilleure segmentation que les approches standards : <strong>PSNR, SSIM, FSIM</strong>.</p></div>
+  </div>
+  <aside>Trois terrains d’application. (Clic 1) Les fonctions de référence CEC2022 : face à huit métaheuristiques récentes, HBO montre une vitesse de convergence supérieure et une grande précision sur les fonctions multimodales et hybrides. (Clic 2) Treize problèmes d’ingénierie sous contraintes, comme la poutre en porte-à-faux, le réducteur à engrenages, le treillis à trois barres et le réservoir sous pression : HBO obtient des coûts minimaux très compétitifs. (Clic 3) Le traitement d’image, avec le seuillage multiniveau : HBO surpasse les approches standards en qualité de segmentation, mesurée par les indices PSNR, SSIM et FSIM.</aside>
+</section>
+
+<section class="slide" id="s-hb-lim" data-theme="hb" data-section="03 · Hannibal Barca Optimizer">
+  <p class="kicker">Limites</p>
+  <h2>Ce que HBO ne garantit pas</h2>
+  <div class="grid-3" style="margin-top:22px">
+    <div class="blk frag" data-step="1" style="min-height:350px"><div class="icon-circle">≈</div><h3>Pas de preuve d’optimalité</h3><p style="margin-top:12px">Comme toute métaheuristique stochastique : d’excellentes solutions approchées, sans preuve.</p></div>
+    <div class="blk frag" data-step="2" style="min-height:350px"><div class="icon-circle">%</div><h3>Découpage fixe</h3><p style="margin-top:12px">Ratio 63 % / 37 % et ailes statiques à ajuster pour des problèmes discrets très contraints.</p></div>
+    <div class="blk frag" data-step="3" style="min-height:350px"><div class="icon-circle">$</div><h3>Coût d’évaluation</h3><p style="margin-top:12px">Plusieurs sous-groupes évalués à chaque itération : plus d’appels à la fonction objectif.</p></div>
+  </div>
+  <aside>Trois limites. (Clic 1) Pas de garantie d’optimalité : comme toute métaheuristique stochastique, HBO donne d’excellentes solutions approchées mais ne peut pas prouver l’optimalité globale, contrairement à la programmation par contraintes ou linéaire. (Clic 2) Un découpage fixe : le ratio 63 % / 37 % et la répartition statique des ailes peuvent demander des ajustements sur des problèmes discrets ou très contraints. (Clic 3) Un coût d’évaluation : sur des boîtes noires coûteuses en très haute dimension, évaluer plusieurs sous-groupes à chaque itération augmente le nombre d’appels à la fonction objectif.</aside>
+</section>
+
+<!-- ===== SYNTHÈSE ===== -->
+<section class="slide" id="s-compare" data-section="Synthèse">
+  <p class="kicker">Comparaison</p>
+  <h2>Trois approches, trois usages</h2>
+  <table class="cmp">
+    <tr class="frag" data-step="1"><th></th><th style="color:var(--cp)">CP</th><th style="color:var(--nn)">NeurOptimiser</th><th style="color:var(--hb)">HBO</th></tr>
+    <tr class="frag" data-step="2"><td>Nature</td><td>Exacte, déclarative</td><td>Métaheuristique neuromorphique</td><td>Métaheuristique inspirée de Cannes</td></tr>
+    <tr class="frag" data-step="3"><td>Variables</td><td>Discrètes</td><td>Continues</td><td>Continues, non convexes</td></tr>
+    <tr class="frag" data-step="4"><td>Optimalité</td><td><strong class="c-green">Prouvable</strong></td><td>Non garantie</td><td>Non garantie</td></tr>
+    <tr class="frag" data-step="5"><td>Atout</td><td>Problèmes très contraints</td><td>Énergie en milliwatts</td><td>Exploration + exploitation</td></tr>
+  </table>
+  <aside>Comparons les trois approches. (Clic 1 à 5, ligne par ligne) Nature : la CP est exacte et déclarative, NeurOptimiser est une métaheuristique neuromorphique, HBO une métaheuristique inspirée de Cannes. Variables : la CP travaille sur des variables discrètes, les deux autres sur des variables continues, non convexes pour HBO. Optimalité : seule la CP peut la prouver, les deux métaheuristiques ne la garantissent pas. Atout principal : la CP sur les problèmes très contraints, NeurOptimiser pour sa consommation en milliwatts, HBO pour l’équilibre entre exploration et exploitation.</aside>
+</section>
+
+<section class="slide" id="s-concl" data-section="Synthèse">
+  <p class="kicker">À retenir</p>
+  <h2>Le bon outil dépend du <em>problème</em></h2>
+  <div class="grid-3" style="margin-top:20px">
+    <div class="toc-card frag" data-step="1" style="--c:var(--cp);min-height:400px"><div class="num" style="font-size:80px">CP</div><h3>Modéliser et prouver</h3><p>Des règles claires, un solveur, et la garantie d’optimalité.</p></div>
+    <div class="toc-card frag" data-step="2" style="--c:var(--nn);min-height:400px"><div class="num" style="font-size:80px">NN</div><h3>Optimiser avec peu d’énergie</h3><p>Impulsions asynchrones, parfaites pour l’embarqué et la robotique.</p></div>
+    <div class="toc-card frag" data-step="3" style="--c:var(--hb);min-height:400px"><div class="num" style="font-size:80px">HBO</div><h3>Équilibrer exploration et exploitation</h3><p>Pince, parallaxe et trois phases pour converger avec précision.</p></div>
+  </div>
+  <aside>Pour conclure, le bon outil dépend du problème. (Clic 1) La CP pour modéliser et prouver : des règles claires, un solveur, et la garantie d’optimalité. (Clic 2) NeurOptimiser pour optimiser avec très peu d’énergie : des impulsions asynchrones, parfaites pour l’embarqué et la robotique. (Clic 3) HBO pour équilibrer exploration et exploitation : pince, parallaxe et trois phases pour converger avec précision. Une méthode exacte garantit, une métaheuristique passe à l’échelle : tout est question de contexte.</aside>
+</section>
+
+<section class="slide title-slide thanks" id="s-thanks">
+  <svg id="title-art" viewBox="0 0 760 900">
+    <circle class="orb" cx="380" cy="270" r="150" fill="#2f5fe3" opacity=".88"/>
+    <circle class="orb o2" cx="520" cy="500" r="150" fill="#7c3aed" opacity=".82"/>
+    <circle class="orb o3" cx="330" cy="640" r="150" fill="#c2410c" opacity=".82"/>
+  </svg>
+  <p class="kicker">Questions ?</p>
+  <h1><span class="line"><span>Merci</span></span><span class="line"><span><em>de votre attention</em></span></span></h1>
+  <div class="authors"><b>Mohamed Affes</b><span class="sep">/</span><b>Mayssa Ben M’rad</b></div>
+  <aside>Merci de votre attention. Nous sommes maintenant disponibles pour répondre à vos questions.</aside>
+</section>
+
+<div id="progress"></div>
+<div id="section-label"></div>
+<div id="counter"></div>
+<div id="notes"></div>
+</div>
+<div id="hint"><kbd>←</kbd> <kbd>→</kbd> naviguer · <kbd>F</kbd> plein écran · <kbd>N</kbd> notes</div>
+
+<script src="assets/deck.js"></script>
+<script src="assets/sims.js"></script>
+<script>Deck.start();</script>
+</body>
+</html>
